@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Governance Board Report · {{ p.firm }} · {{ p.period }}</title>
+<style>
+  :root {
+    --ink: #1b1f24; --muted: #5b6470; --rule: #d9dde3; --panel: #f6f7f9;
+    --t4: #9b1c1c; --t3: #b45309; --t2: #1d4ed8; --t1: #4b5563;
+    --crit: #9b1c1c; --high: #b45309; --med: #a16207; --low: #4b5563; --ok: #166534;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: #e9ecef; color: var(--ink);
+         font: 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .page { background: #fff; width: 210mm; min-height: 297mm; margin: 16px auto; padding: 11mm 12mm 9mm;
+          box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; margin: 0; }
+  h1 { font-size: 20px; letter-spacing: -.01em; }
+  h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+       font-family: inherit; font-weight: 700; border-bottom: 1px solid var(--rule); padding-bottom: 3px;
+       margin: 11px 0 4px; }
+  h3 { font-size: 15px; }
+  header.top { display: flex; justify-content: space-between; align-items: flex-end;
+               border-bottom: 3px solid var(--ink); padding-bottom: 8px; }
+  header.top .meta { text-align: right; color: var(--muted); font-size: 11.5px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
+  .kpi { background: var(--panel); border-radius: 4px; padding: 5px 8px; }
+  .kpi .v { font-size: 19px; font-weight: 700; font-family: Georgia, serif; }
+  .kpi .l { font-size: 11px; font-weight: 600; }
+  .kpi .n { font-size: 10.5px; color: var(--muted); }
+  .kpi.alert { background: #fdf0f0; } .kpi.alert .v { color: var(--crit); }
+  .decisions { border: 2px solid var(--ink); border-radius: 4px; padding: 6px 12px; margin-top: 10px; }
+  table.changes { table-layout: fixed; }
+  table.changes td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .decisions h2 { margin-top: 0; color: var(--ink); border: 0; }
+  .decisions ol { margin: 0; padding-left: 18px; }
+  .decisions li { margin: 0 0 3px; }
+  .decisions a { text-decoration: none; }
+  .decisions .t { font-weight: 700; }
+  .decisions .r, .decisions .o { font-size: 11.5px; color: var(--muted); }
+  .decisions .rec { color: var(--muted); }
+  .brief { border-top: 2px solid var(--ink); padding: 8px 0 10px; break-inside: avoid; }
+  .brief .label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .05em; }
+  .brief p { margin: 4px 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th, td { text-align: left; padding: 2px 4px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .zero { color: #b8bec6; }
+  .tier { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 3px; color: #fff;
+          font-weight: 700; font-size: 10.5px; text-align: center; }
+  .tier-4 { background: var(--t4); } .tier-3 { background: var(--t3); }
+  .tier-2 { background: var(--t2); } .tier-1 { background: var(--t1); }
+  .sev { font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
+  .sev-critical { color: var(--crit); } .sev-high { color: var(--high); }
+  .sev-medium { color: var(--med); } .sev-low { color: var(--low); }
+  .muted { color: var(--muted); } .small { font-size: 11px; }
+  .na { color: var(--muted); font-style: italic; font-size: 11.5px; padding: 4px 0; }
+  .bar { display: flex; align-items: center; gap: 6px; margin: 2px 0; font-size: 11.5px; }
+  .bar .lab { width: 92px; } .bar .val { width: 70px; text-align: right; font-variant-numeric: tabular-nums; }
+  .bar svg { flex: 1; height: 12px; }
+  ul.tight { margin: 0; padding-left: 16px; } ul.tight li { margin: 1px 0; }
+  footer { margin-top: 8px; padding-top: 5px; border-top: 1px solid var(--rule); font-size: 10px;
+           color: var(--muted); display: flex; justify-content: space-between; gap: 12px; }
+  footer span:last-child { white-space: nowrap; }
+  .uc { border-top: 2px solid var(--ink); padding: 8px 0 10px; break-inside: avoid; }
+  .uc .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .uc dl { display: grid; grid-template-columns: 130px 1fr 130px 1fr; gap: 2px 8px; margin: 6px 0;
+           font-size: 11.5px; }
+  .uc dt { color: var(--muted); } .uc dd { margin: 0; }
+  .uc .why { background: var(--panel); padding: 6px 8px; border-radius: 3px; font-size: 11.5px; margin: 4px 0; }
+  .uc .why code { font-size: 10.5px; }
+  .missing { color: var(--crit); font-weight: 600; }
+  .legend { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .page { margin: 0; box-shadow: none; width: auto; min-height: auto; page-break-after: always; }
+    .page:last-child { page-break-after: auto; }
+  }
+  @media screen and (max-width: 820px) {
+    .page { width: auto; margin: 0; padding: 16px; min-height: 0; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid2 { grid-template-columns: 1fr; }
+    .uc dl { grid-template-columns: 110px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<section class="page" id="summary">
+  <header class="top">
+    <div>
+      <div class="muted small">Board of Directors · AI Governance Report</div>
+      <h1>{{ p.firm }}</h1>
+    </div>
+    <div class="meta">
+      <div><strong>{{ p.period }}</strong> · position as of {{ p.as_of.isoformat() }}</div>
+      <div>Prepared {{ p.generated }}</div>
+    </div>
+  </header>
+
+  <div class="kpis">
+    {% for k in p.kpis %}
+    <div class="kpi{% if k.alert %} alert{% endif %}">
+      <div class="l">{{ k.label }}</div>
+      <div class="v">{{ k.value }}</div>
+      <div class="n">{{ k.note }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="decisions">
+    <h2>Decisions requested from the board</h2>
+    {% if p.decisions %}
+    <ol>
+      {% for d in p.decisions %}
+      <li><span class="t">{{ d.title }}.</span>
+        {% if d.recommendation %}<span class="rec">Management recommends: {{ d.recommendation }}.</span>{% endif %}
+        <a class="small muted" href="#decision-{{ loop.index }}">Brief&nbsp;D{{ loop.index }}</a></li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <div class="na">No decisions requested this quarter.</div>
+    {% endif %}
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h2>Inventory by risk tier and status</h2>
+      <table>
+        <thead><tr><th>Tier</th>{% for s in ["production","pilot","proposed","retired"] %}<th class="num">{{ s | capitalize }}</th>{% endfor %}<th class="num">Total</th></tr></thead>
+        <tbody>
+        {% for row in p.inventory %}
+          <tr>
+            <td><span class="tier tier-{{ row.tier }}">{{ row.tier }}</span> {{ row.label }}</td>
+            {% for s in ["production","pilot","proposed","retired"] %}
+            <td class="num{% if row.counts[s] == 0 %} zero{% endif %}">{{ row.counts[s] }}</td>
+            {% endfor %}
+            <td class="num"><strong>{{ row.total }}</strong></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+
+      <h2>Changes since last quarter</h2>
+      {% if p.diff.available %}
+        {% if p.diff.changes %}
+        <table class="changes"><tbody>
+          {% for c in p.diff.changes %}
+          <tr><td class="small muted" style="width:48px">{{ c.kind | capitalize }}</td><td><strong>{{ c.use_case_id }}</strong> {{ c.name }} <span class="small muted">· {{ c.short }}</span></td></tr>
+          {% endfor %}
+        </tbody></table>
+        {% else %}<div class="na">No changes since {{ p.diff.previous_as_of }}.</div>{% endif %}
+      {% else %}
+        <div class="na">Not provided: supply last quarter's register with --previous.</div>
+      {% endif %}
+
+      <h2>AI spend and identified waste</h2>
+      {% if p.roi %}
+        {% for b in p.spend_by_tier %}
+        <div class="bar"><span class="lab"><span class="tier tier-{{ b.tier }}">{{ b.tier }}</span> {{ b.label }}</span>
+          <svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="1" width="100" height="10" fill="#eef0f3"/><rect x="0" y="1" width="{{ '%.1f' % b.pct }}" height="10" style="fill:var(--t{{ b.tier }})"/></svg>
+          <span class="val">{{ b.amount | money(p.roi.currency) }}</span></div>
+        {% endfor %}
+        <div class="small muted" style="margin:3px 0 4px">Total {{ p.roi.total_spend | money(p.roi.currency) }} in {{ p.roi.period }}{% if p.roi.unattributed_spend %}; {{ p.roi.unattributed_spend | money(p.roi.currency) }} not attributed to a registered use case{% endif %}.
+          Identified waste: <strong>{{ p.roi.total_waste | money(p.roi.currency) }}/yr</strong>.</div>
+        <ul class="tight small">
+          {% for w in p.roi.identified_waste | sort(attribute="annualised_amount", reverse=True) %}{% if loop.index <= 3 %}<li><strong>{{ w.annualised_amount | money(p.roi.currency) }}</strong> {{ w.description }}</li>{% endif %}{% endfor %}
+        </ul>
+      {% else %}
+        <div class="na">Not provided: supply an ROI/spend audit summary with --roi.</div>
+      {% endif %}
+    </div>
+
+    <div>
+      <h2>Open critical and high findings</h2>
+      {% if p.findings %}
+      <table><tbody>
+        {% for f in p.findings[:7] %}
+        <tr>
+          <td style="width:50px"><span class="sev sev-{{ f.severity }}">{{ f.severity }}</span></td>
+          <td>{{ f.headline }} <span class="small muted" style="white-space:nowrap">· {{ f.use_case_ids | join(", ") }}{% if f.due %} · due {{ f.due }}{% endif %}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody></table>
+      {% if p.findings | length > 7 %}<div class="small muted">+ {{ p.findings | length - 7 }} more in the appendix</div>{% endif %}
+      {% else %}<div class="na">No open critical or high findings.</div>{% endif %}
+      <div class="legend">Sources: register checks{% if p.controls %} and the {{ p.controls.assessed_at.isoformat() }} controls assessment{% else %} only (controls assessment not provided){% endif %}.</div>
+
+      <h2>Incidents{% if p.incidents_quarter is not none %} in {{ p.period }}{% endif %}</h2>
+      {% if p.incidents_quarter is none %}
+        <div class="na">Not provided: supply an incident log with --incidents.</div>
+      {% elif p.incidents_quarter %}
+      <table><tbody>
+        {% for i in p.incidents_quarter %}
+        <tr><td style="width:50px"><span class="sev sev-{{ i.severity }}">{{ i.severity }}</span></td>
+          <td>{{ i.summary }} <span class="small muted">· {{ i.use_case_id or "unregistered tool" }} · {{ i.status }}{% if i.regulator_notified != "no" %} · <strong>regulator: {{ i.regulator_notified }}</strong>{% endif %}</span></td></tr>
+        {% endfor %}
+      </tbody></table>
+      {% else %}<div class="na">No incidents recorded this quarter.</div>{% endif %}
+    </div>
+  </div>
+
+  <footer>
+    <span>Tiers: 1 Low → 4 Critical, from a transparent rule set (drivers in the appendix). {{ p.disclaimer }}</span>
+    <span>ai-governance-kit {{ p.version }}</span>
+  </footer>
+</section>
+
+<section class="page" id="briefs">
+  <header class="top">
+    <div><div class="muted small">For decision</div><h1>Decision briefs</h1></div>
+    <div class="meta">{{ p.firm }} · {{ p.period }}</div>
+  </header>
+  {% for d in p.decisions %}
+  <article class="brief" id="decision-{{ loop.index }}">
+    <div class="label">D{{ loop.index }}</div>
+    <h3>{{ d.title }}</h3>
+    <p><strong>Why it is in front of the board:</strong> {{ d.rationale }}</p>
+    {% if d.options %}<p><strong>Options:</strong></p><ol class="tight">{% for o in d.options %}<li>{{ o }}</li>{% endfor %}</ol>{% endif %}
+    {% if d.recommendation %}<p><strong>Management recommends:</strong> {{ d.recommendation }}</p>{% endif %}
+    <p class="small muted">Use cases: {{ d.use_case_ids | join(", ") or "n/a" }} · Source: {{ d.source }}</p>
+  </article>
+  {% else %}
+  <div class="na">No decisions requested this quarter.</div>
+  {% endfor %}
+  <h2>All open findings</h2>
+  <table><thead><tr><th>Severity</th><th>ID</th><th>Finding</th><th>Use cases</th><th>Source</th><th>Due</th></tr></thead><tbody>
+  {% for f in p.all_findings %}
+    <tr><td><span class="sev sev-{{ f.severity }}">{{ f.severity }}</span></td><td style="white-space:nowrap">{{ f.id }}</td><td>{{ f.headline }}</td><td>{{ f.use_case_ids | join(", ") }}</td><td class="small">{{ f.source }}</td><td class="small" style="white-space:nowrap">{{ f.due or "" }}</td></tr>
+  {% endfor %}
+  </tbody></table>
+  <footer>
+    <span>{{ p.disclaimer }}</span>
+    <span>ai-governance-kit {{ p.version }}</span>
+  </footer>
+</section>
+
+<section class="page" id="appendix">
+  <header class="top">
+    <div><div class="muted small">Appendix</div><h1>Use-case detail</h1></div>
+    <div class="meta">{{ p.firm }} · {{ p.period }}<br>Inputs: {% for k, v in p.inputs.items() %}{{ k }} {{ "✓" if v else "—" }}{% if not loop.last %} · {% endif %}{% endfor %}</div>
+  </header>
+  {% for a in p.appendix %}
+  {% set uc = a.uc %}{% set t = a.tier %}
+  <article class="uc">
+    <div class="head">
+      <h3><span class="tier tier-{{ t.effective_tier }}">{{ t.effective_tier }}</span> {{ uc.id }} · {{ uc.name }}</h3>
+      <span class="small muted">{{ uc.status.value | capitalize }} · {{ uc.business_unit }}</span>
+    </div>
+    {% if uc.description %}<div class="small">{{ uc.description }}</div>{% endif %}
+    <dl>
+      <dt>Business owner</dt><dd>{% if uc.business_owner %}{{ uc.business_owner }}{% else %}<span class="missing">Missing</span>{% endif %}</dd>
+      <dt>Technical owner</dt><dd>{% if uc.technical_owner %}{{ uc.technical_owner }}{% else %}<span class="missing">Missing</span>{% endif %}</dd>
+      <dt>Vendor / model</dt><dd>{{ uc.vendor }} · {{ uc.model }}</dd>
+      <dt>Deployment</dt><dd>{{ uc.deployment_type.value | replace("_", " ") }}</dd>
+      <dt>Data</dt><dd>{{ uc.data_classification.value }}</dd>
+      <dt>Users</dt><dd>{{ uc.user_population.audience.value }}, ~{{ "{:,}".format(uc.user_population.count) }}</dd>
+      <dt>Decision impact</dt><dd>{{ uc.decision_impact.value }}</dd>
+      <dt>Autonomy</dt><dd>{{ uc.autonomy_level.value | replace("_", " ") }}</dd>
+      <dt>Last review</dt><dd>{{ uc.last_review_date.isoformat() if uc.last_review_date else "None on record" }}</dd>
+      <dt>Next review due</dt><dd>{{ a.next_review.isoformat() if a.next_review else "—" }}</dd>
+      <dt>Controls</dt><dd>{{ uc.linked_controls | join(", ") if uc.linked_controls else "None linked" }}</dd>
+      <dt>Eval suites</dt><dd>{{ uc.linked_eval_suites | join(", ") if uc.linked_eval_suites else "None linked" }}</dd>
+      {% if a.spend %}<dt>Spend ({{ p.roi.period }})</dt><dd>{{ a.spend.spend | money(p.roi.currency) }}{% if a.spend.value_estimate is not none %} · est. value {{ a.spend.value_estimate | money(p.roi.currency) }}{% endif %}</dd>
+      <dt>Utilisation</dt><dd>{{ a.spend.utilisation_pct | pct }}</dd>{% endif %}
+    </dl>
+    <div class="why">
+      <strong>{{ t.label }}.</strong>
+      {% if t.override_note %}<em>Override:</em> {{ t.override_note }}<br>{% endif %}
+      {% if t.fired %}Rules fired:
+        <ul class="tight">{% for f in t.fired %}<li><code>{{ f.rule.id }}</code> (≥ Tier {{ f.rule.min_tier }}) {{ f.rule.title }} <span class="muted">[{{ f.drivers | join("; ") }}]</span></li>{% endfor %}</ul>
+      {% else %}No escalation rule fired; baseline Tier 1.{% endif %}
+      <div style="margin-top:4px"><strong>EU AI Act (indicative):</strong> {{ t.eu_ai_act.category }}{% if t.eu_ai_act.references %}: {{ t.eu_ai_act.references | join("; ") }}{% endif %}</div>
+      <div><strong>NIST AI RMF focus:</strong> {{ t.nist.functions | join(", ") }}</div>
+      <div class="muted">Tier expectations: {{ t.expectations }}</div>
+    </div>
+    {% if a.findings or a.control_findings or a.incidents %}
+    <ul class="tight small">
+      {% for f in a.findings %}<li><span class="sev sev-{{ f.severity }}">{{ f.severity }}</span> {{ f.check_id }} {{ f.detail }}</li>{% endfor %}
+      {% for c in a.control_findings or [] %}<li><span class="sev sev-{{ c.severity }}">{{ c.severity }}</span> {{ c.id }} {{ c.title }} ({{ c.status }}{% if c.due_date %}, due {{ c.due_date.isoformat() }}{% endif %})</li>{% endfor %}
+      {% for i in a.incidents or [] %}<li><span class="sev sev-{{ i.severity }}">{{ i.severity }}</span> {{ i.id }} incident {{ i.date.isoformat() }}: {{ i.summary }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </article>
+  {% endfor %}
+  <footer>
+    <span>{{ p.disclaimer }} Tiering methodology and every rule: docs/tiering-methodology.md.</span>
+    <span>ai-governance-kit {{ p.version }}</span>
+  </footer>
+</section>
+</body>
+</html>

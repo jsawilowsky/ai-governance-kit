@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ai-governance-kit"
+version = "0.1.0"
+description = "Operational AI governance: a living use-case register, transparent risk tiering, board packs, model-upgrade regression gates and incident tabletops."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Jack Sawilowsky" }]
+requires-python = ">=3.11"
+keywords = ["ai-governance", "risk", "eu-ai-act", "nist-ai-rmf", "board-reporting", "llm-evaluation"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Office/Business",
+]
+dependencies = [
+  "pydantic>=2.6",
+  "typer>=0.12",
+  "jinja2>=3.1",
+  "httpx>=0.27",
+  "pyyaml>=6.0",
+  "jsonschema>=4.21",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+gov = "govkit.cli:app"
+
+[project.urls]
+Repository = "https://github.com/jsawilowsky/ai-governance-kit"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/govkit"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["B008", "RUF001", "E501"]  # line length is enforced by `ruff format`
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

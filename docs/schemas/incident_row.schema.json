@@ -1,0 +1,78 @@
+{
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+    },
+    "use_case_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Use Case Id"
+    },
+    "severity": {
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "category": {
+      "default": "",
+      "title": "Category",
+      "type": "string"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "status": {
+      "default": "open",
+      "enum": [
+        "open",
+        "investigating",
+        "contained",
+        "closed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "regulator_notified": {
+      "default": "no",
+      "enum": [
+        "yes",
+        "no",
+        "pending"
+      ],
+      "title": "Regulator Notified",
+      "type": "string"
+    },
+    "lessons_learned": {
+      "default": "",
+      "title": "Lessons Learned",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "date",
+    "severity",
+    "summary"
+  ],
+  "title": "Incident",
+  "type": "object"
+}

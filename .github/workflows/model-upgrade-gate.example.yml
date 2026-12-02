@@ -1,0 +1,56 @@
+# Example: gate model upgrades the same way you gate code.
+#
+# Copy to .github/workflows/model-upgrade-gate.yml in the repository that holds your
+# golden sets and gate policies. It runs whenever a policy (model IDs), golden set or prompt
+# changes, and blocks the merge if any per-tag threshold is breached.
+#
+# Secrets: add ANTHROPIC_API_KEY and/or OPENAI_API_KEY as repository secrets. Never put keys
+# in the policy YAML.
+name: Model upgrade gate
+
+on:
+  pull_request:
+    paths:
+      - "governance/gates/**"
+      - "governance/golden/**"
+      - "prompts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - use_case: UC-003
+            golden: governance/golden/client-chat-golden-v5.yaml
+            policy: governance/gates/uc-003.yaml
+          - use_case: UC-005
+            golden: governance/golden/credit-memo-golden-v3.yaml
+            policy: governance/gates/uc-005.yaml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ai-governance-kit
+        run: pip install "ai-governance-kit @ git+https://github.com/jsawilowsky/ai-governance-kit@main"
+      - name: Run gate for ${{ matrix.use_case }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          gov gate run \
+            --golden "${{ matrix.golden }}" \
+            --policy "${{ matrix.policy }}" \
+            --out "gate-report/${{ matrix.use_case }}"
+      - name: Upload gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-report-${{ matrix.use_case }}
+          path: gate-report/${{ matrix.use_case }}/

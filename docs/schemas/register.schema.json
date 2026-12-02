@@ -1,0 +1,342 @@
+{
+  "$defs": {
+    "AccessArea": {
+      "description": "Areas where an AI output can affect an individual's access to something important.",
+      "enum": [
+        "credit",
+        "insurance",
+        "employment",
+        "essential_services",
+        "none"
+      ],
+      "title": "AccessArea",
+      "type": "string"
+    },
+    "Audience": {
+      "enum": [
+        "internal",
+        "external",
+        "mixed"
+      ],
+      "title": "Audience",
+      "type": "string"
+    },
+    "AutonomyLevel": {
+      "enum": [
+        "human_decides",
+        "human_approves",
+        "human_monitors",
+        "autonomous"
+      ],
+      "title": "AutonomyLevel",
+      "type": "string"
+    },
+    "DataClassification": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "restricted"
+      ],
+      "title": "DataClassification",
+      "type": "string"
+    },
+    "DecisionImpact": {
+      "enum": [
+        "informational",
+        "assistive",
+        "consequential"
+      ],
+      "title": "DecisionImpact",
+      "type": "string"
+    },
+    "DeploymentType": {
+      "enum": [
+        "assistant",
+        "rag",
+        "agent",
+        "embedded_vendor_feature"
+      ],
+      "title": "DeploymentType",
+      "type": "string"
+    },
+    "RiskProfile": {
+      "additionalProperties": false,
+      "description": "Questionnaire answers that are not already captured by core register fields.",
+      "properties": {
+        "affects_individuals_access_to": {
+          "items": {
+            "$ref": "#/$defs/AccessArea"
+          },
+          "title": "Affects Individuals Access To",
+          "type": "array"
+        },
+        "can_take_external_actions": {
+          "default": false,
+          "title": "Can Take External Actions",
+          "type": "boolean"
+        },
+        "interacts_with_public_unlabelled": {
+          "default": false,
+          "title": "Interacts With Public Unlabelled",
+          "type": "boolean"
+        },
+        "generates_synthetic_media": {
+          "default": false,
+          "title": "Generates Synthetic Media",
+          "type": "boolean"
+        },
+        "outputs_reversible": {
+          "default": true,
+          "title": "Outputs Reversible",
+          "type": "boolean"
+        },
+        "regulated_activity": {
+          "default": false,
+          "title": "Regulated Activity",
+          "type": "boolean"
+        },
+        "uses_biometrics": {
+          "default": false,
+          "title": "Uses Biometrics",
+          "type": "boolean"
+        }
+      },
+      "title": "RiskProfile",
+      "type": "object"
+    },
+    "Status": {
+      "enum": [
+        "proposed",
+        "pilot",
+        "production",
+        "retired"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "TierOverride": {
+      "additionalProperties": false,
+      "properties": {
+        "tier": {
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Tier",
+          "type": "integer"
+        },
+        "justification": {
+          "minLength": 10,
+          "title": "Justification",
+          "type": "string"
+        },
+        "approved_by": {
+          "minLength": 2,
+          "title": "Approved By",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tier",
+        "justification",
+        "approved_by"
+      ],
+      "title": "TierOverride",
+      "type": "object"
+    },
+    "UseCase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^UC-\\d{3,}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 3,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "business_owner": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Business Owner"
+        },
+        "technical_owner": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Technical Owner"
+        },
+        "business_unit": {
+          "title": "Business Unit",
+          "type": "string"
+        },
+        "vendor": {
+          "title": "Vendor",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "deployment_type": {
+          "$ref": "#/$defs/DeploymentType"
+        },
+        "data_classification": {
+          "$ref": "#/$defs/DataClassification"
+        },
+        "user_population": {
+          "$ref": "#/$defs/UserPopulation"
+        },
+        "decision_impact": {
+          "$ref": "#/$defs/DecisionImpact"
+        },
+        "autonomy_level": {
+          "$ref": "#/$defs/AutonomyLevel"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "last_review_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Review Date"
+        },
+        "review_cadence_days": {
+          "anyOf": [
+            {
+              "maximum": 730,
+              "minimum": 7,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Review Cadence Days"
+        },
+        "linked_controls": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Linked Controls",
+          "type": "array"
+        },
+        "linked_eval_suites": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Linked Eval Suites",
+          "type": "array"
+        },
+        "risk_profile": {
+          "$ref": "#/$defs/RiskProfile"
+        },
+        "tier_override": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TierOverride"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "business_unit",
+        "vendor",
+        "model",
+        "deployment_type",
+        "data_classification",
+        "user_population",
+        "decision_impact",
+        "autonomy_level",
+        "status"
+      ],
+      "title": "UseCase",
+      "type": "object"
+    },
+    "UserPopulation": {
+      "additionalProperties": false,
+      "properties": {
+        "audience": {
+          "$ref": "#/$defs/Audience"
+        },
+        "count": {
+          "description": "Approximate number of people using or exposed to it",
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "audience",
+        "count"
+      ],
+      "title": "UserPopulation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "firm": {
+      "title": "Firm",
+      "type": "string"
+    },
+    "as_of": {
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    },
+    "use_cases": {
+      "items": {
+        "$ref": "#/$defs/UseCase"
+      },
+      "title": "Use Cases",
+      "type": "array"
+    }
+  },
+  "required": [
+    "firm",
+    "as_of",
+    "use_cases"
+  ],
+  "title": "Register",
+  "type": "object"
+}

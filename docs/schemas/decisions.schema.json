@@ -1,0 +1,64 @@
+{
+  "$defs": {
+    "BoardDecision": {
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "recommendation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recommendation"
+        },
+        "use_case_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Use Case Ids",
+          "type": "array"
+        },
+        "source": {
+          "default": "management",
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "rationale"
+      ],
+      "title": "BoardDecision",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "decisions": {
+      "items": {
+        "$ref": "#/$defs/BoardDecision"
+      },
+      "title": "Decisions",
+      "type": "array"
+    }
+  },
+  "title": "DecisionsFile",
+  "type": "object"
+}

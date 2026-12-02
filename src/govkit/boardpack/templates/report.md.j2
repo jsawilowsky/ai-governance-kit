@@ -1,0 +1,145 @@
+# AI Governance Board Report: {{ p.firm }}
+
+**{{ p.period }}** · position as of {{ p.as_of.isoformat() }} · prepared {{ p.generated }}
+
+| {% for k in p.kpis %}{{ k.label }} | {% endfor %}
+
+|{% for k in p.kpis %}---|{% endfor %}
+
+| {% for k in p.kpis %}**{{ k.value }}** ({{ k.note }}) | {% endfor %}
+
+
+## Decisions requested from the board
+
+{% if p.decisions %}
+{% for d in p.decisions %}
+{{ loop.index }}. **{{ d.title }}**
+   {{ d.rationale }}
+{% if d.options %}
+   *Options:* {{ d.options | join(" · ") }}
+{% endif %}
+{% if d.recommendation %}
+   *Management recommends:* {{ d.recommendation }}
+{% endif %}
+{% endfor %}
+{% else %}
+No decisions requested this quarter.
+{% endif %}
+
+## Inventory by risk tier and status
+
+| Tier | Production | Pilot | Proposed | Retired | Total |
+|---|---:|---:|---:|---:|---:|
+{% for row in p.inventory %}
+| Tier {{ row.tier }} ({{ row.label }}) | {{ row.counts.production }} | {{ row.counts.pilot }} | {{ row.counts.proposed }} | {{ row.counts.retired }} | **{{ row.total }}** |
+{% endfor %}
+
+## Changes since last quarter
+
+{% if p.diff.available %}
+{% for c in p.diff.changes %}
+- **{{ c.kind | capitalize }}**: {{ c.use_case_id }} {{ c.name }} ({{ c.detail }})
+{% else %}
+No changes since {{ p.diff.previous_as_of }}.
+{% endfor %}
+{% else %}
+_Not provided: supply last quarter's register with `--previous`._
+{% endif %}
+
+## Open critical and high findings
+
+{% for f in p.findings %}
+- **{{ f.severity | upper }}** {{ f.id }}: {{ f.title }}{% if f.detail %} ({{ f.detail }}){% endif %} [{{ f.use_case_ids | join(", ") }}; {{ f.source }}{% if f.due %}; due {{ f.due }}{% endif %}]
+{% else %}
+No open critical or high findings.
+{% endfor %}
+{% if not p.controls %}
+
+_Controls assessment not provided: register checks only._
+{% endif %}
+
+## Incidents
+
+{% if p.incidents_quarter is none %}
+_Not provided: supply an incident log with `--incidents`._
+{% else %}
+{% for i in p.incidents_quarter %}
+- **{{ i.severity | upper }}** {{ i.id }} ({{ i.date.isoformat() }}, {{ i.use_case_id or "unregistered tool" }}, {{ i.status }}{% if i.regulator_notified != "no" %}, regulator: {{ i.regulator_notified }}{% endif %}): {{ i.summary }}
+{% else %}
+No incidents recorded in {{ p.period }}.
+{% endfor %}
+{% endif %}
+
+## AI spend and identified waste
+
+{% if p.roi %}
+Total {{ p.roi.total_spend | money(p.roi.currency) }} in {{ p.roi.period }}{% if p.roi.unattributed_spend %} ({{ p.roi.unattributed_spend | money(p.roi.currency) }} unattributed){% endif %}.
+
+| Tier | Spend | Share |
+|---|---:|---:|
+{% for b in p.spend_by_tier %}
+| Tier {{ b.tier }} ({{ b.label }}) | {{ b.amount | money(p.roi.currency) }} | {{ b.pct | pct }} |
+{% endfor %}
+
+Identified waste ({{ p.roi.total_waste | money(p.roi.currency) }} annualised):
+
+{% for w in p.roi.identified_waste %}
+- {{ w.annualised_amount | money(p.roi.currency) }}/yr: {{ w.description }}{% if w.recommendation %} → {{ w.recommendation }}{% endif %}
+
+{% endfor %}
+{% else %}
+_Not provided: supply an ROI/spend audit summary with `--roi`._
+{% endif %}
+
+---
+
+# Appendix: use-case detail
+
+{% for a in p.appendix %}
+{% set uc = a.uc %}{% set t = a.tier %}
+## {{ uc.id }} · {{ uc.name }} ({{ t.label }}, {{ uc.status.value }})
+
+{{ uc.description }}
+
+| | |
+|---|---|
+| Business owner | {{ uc.business_owner or "**MISSING**" }} |
+| Technical owner | {{ uc.technical_owner or "**MISSING**" }} |
+| Business unit | {{ uc.business_unit }} |
+| Vendor / model | {{ uc.vendor }} · {{ uc.model }} |
+| Deployment | {{ uc.deployment_type.value }} |
+| Data | {{ uc.data_classification.value }} |
+| Users | {{ uc.user_population.audience.value }}, ~{{ "{:,}".format(uc.user_population.count) }} |
+| Decision impact / autonomy | {{ uc.decision_impact.value }} / {{ uc.autonomy_level.value }} |
+| Last review / next due | {{ uc.last_review_date.isoformat() if uc.last_review_date else "none on record" }} / {{ a.next_review.isoformat() if a.next_review else "n/a" }} |
+| Controls | {{ uc.linked_controls | join(", ") or "none linked" }} |
+| Eval suites | {{ uc.linked_eval_suites | join(", ") or "none linked" }} |
+{% if a.spend %}
+| Spend ({{ p.roi.period }}) | {{ a.spend.spend | money(p.roi.currency) }} (utilisation {{ a.spend.utilisation_pct | pct }}) |
+{% endif %}
+
+**Why {{ t.label }}:**{% if t.override_note %} override: {{ t.override_note }}.{% endif %}
+
+{% for f in t.fired %}
+- `{{ f.rule.id }}` (≥ Tier {{ f.rule.min_tier }}) {{ f.rule.title }} [{{ f.drivers | join("; ") }}]
+{% else %}
+- No escalation rule fired; baseline Tier 1.
+{% endfor %}
+
+EU AI Act (indicative): {{ t.eu_ai_act.category }}{% if t.eu_ai_act.references %}: {{ t.eu_ai_act.references | join("; ") }}{% endif %}.
+NIST AI RMF focus: {{ t.nist.functions | join(", ") }}.
+
+{% for f in a.findings %}
+- **{{ f.severity | upper }}** {{ f.check_id }}: {{ f.detail }}
+{% endfor %}
+{% for c in a.control_findings or [] %}
+- **{{ c.severity | upper }}** {{ c.id }}: {{ c.title }} ({{ c.status }})
+{% endfor %}
+{% for i in a.incidents or [] %}
+- Incident {{ i.id }} ({{ i.date.isoformat() }}): {{ i.summary }}
+{% endfor %}
+
+{% endfor %}
+---
+
+_{{ p.disclaimer }}_ Generated by ai-governance-kit {{ p.version }}.

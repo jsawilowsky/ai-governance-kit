@@ -1,0 +1,304 @@
+# Demo register for an obviously fictional firm. No real company, person or data.
+firm: Quillfeather Financial Group (fictional)
+as_of: 2026-09-30
+use_cases:
+  - id: UC-001
+    name: Enterprise knowledge assistant
+    description: General-purpose chat assistant over the intranet and policy library.
+    business_owner: Chief Operating Officer
+    technical_owner: Head of Workplace Technology
+    business_unit: Group Operations
+    vendor: Acme LLM Co
+    model: acme-large-2
+    deployment_type: assistant
+    data_classification: internal
+    user_population: {audience: internal, count: 1800}
+    decision_impact: informational
+    autonomy_level: human_decides
+    status: production
+    last_review_date: 2026-07-10
+    review_cadence_days: 180
+    linked_controls: [CTL-AC-01, CTL-LOG-01, CTL-DLP-01]
+    linked_eval_suites: [knowledge-assistant-golden-v2]
+
+  - id: UC-002
+    name: Engineering code assistant
+    description: IDE code completion and chat, enabled inside the developer platform licence.
+    business_owner: Chief Technology Officer
+    technical_owner: Head of Developer Platform
+    business_unit: Technology
+    vendor: Brightforge Dev Tools
+    model: forge-code-assist
+    deployment_type: embedded_vendor_feature
+    data_classification: confidential
+    user_population: {audience: internal, count: 140}
+    decision_impact: assistive
+    autonomy_level: human_approves
+    status: production
+    last_review_date: 2026-05-20
+    review_cadence_days: 180
+    linked_controls: [CTL-AC-01, CTL-SDLC-02]
+    linked_eval_suites: []
+    risk_profile:
+      affects_individuals_access_to: [none]
+
+  - id: UC-003
+    name: Retail client-service chatbot
+    description: Web chat answering account and product questions, grounded in help-centre articles and the client's account summary.
+    business_owner: Head of Retail Banking
+    technical_owner: Digital Channels Engineering Lead
+    business_unit: Retail Banking
+    vendor: Acme LLM Co
+    model: acme-large-2
+    deployment_type: rag
+    data_classification: confidential
+    user_population: {audience: external, count: 45000}
+    decision_impact: informational
+    autonomy_level: autonomous
+    status: production
+    last_review_date: 2026-08-05
+    review_cadence_days: 90
+    linked_controls: [CTL-AC-02, CTL-LOG-01, CTL-PI-01, CTL-HO-01]
+    linked_eval_suites: [client-chat-golden-v5]
+    risk_profile:
+      interacts_with_public_unlabelled: false
+
+  - id: UC-004
+    name: Customer-support email agent
+    description: Agent that triages inbound support email, drafts replies, and sends routine ones after pulling account data.
+    business_owner: Head of Client Operations
+    technical_owner: Automation Engineering Lead
+    business_unit: Client Operations
+    vendor: Acme LLM Co
+    model: acme-large-2
+    deployment_type: agent
+    data_classification: restricted
+    user_population: {audience: external, count: 12000}
+    decision_impact: assistive
+    autonomy_level: human_monitors
+    status: production
+    last_review_date: 2026-06-28
+    review_cadence_days: 90
+    linked_controls: [CTL-AC-02, CTL-LOG-01, CTL-HO-02]
+    linked_eval_suites: []
+    risk_profile:
+      can_take_external_actions: true
+      outputs_reversible: false
+
+  - id: UC-005
+    name: Credit memo drafting assistant
+    description: Drafts commercial credit memos from financial statements and relationship notes for credit officers.
+    business_owner: Chief Credit Officer
+    technical_owner: ML Platform Lead
+    business_unit: Commercial Banking
+    vendor: Acme LLM Co
+    model: acme-large-2
+    deployment_type: rag
+    data_classification: restricted
+    user_population: {audience: internal, count: 120}
+    decision_impact: assistive
+    autonomy_level: human_approves
+    status: production
+    last_review_date: 2026-08-14
+    review_cadence_days: 90
+    linked_controls: [CTL-AC-02, CTL-LOG-01, CTL-MRM-01, CTL-HO-01]
+    linked_eval_suites: [credit-memo-golden-v3]
+    risk_profile:
+      affects_individuals_access_to: [credit]
+      regulated_activity: true
+
+  - id: UC-006
+    name: SME loan pre-scoring
+    description: Vendor scoring feature in the loan-origination platform that auto-declines small-business applications below a threshold.
+    business_owner: Head of SME Lending
+    technical_owner: Lending Platforms Manager
+    business_unit: Commercial Banking
+    vendor: Ledgerline Origination
+    model: ledgerline-score-ai
+    deployment_type: embedded_vendor_feature
+    data_classification: restricted
+    user_population: {audience: external, count: 3500}
+    decision_impact: consequential
+    autonomy_level: human_monitors
+    status: pilot
+    review_cadence_days: 90
+    linked_controls: []
+    linked_eval_suites: []
+    risk_profile:
+      affects_individuals_access_to: [credit]
+      regulated_activity: true
+      outputs_reversible: false
+
+  - id: UC-007
+    name: AML alert triage summariser
+    description: Summarises transaction-monitoring alerts and prior case history for analysts.
+    business_owner: Money Laundering Reporting Officer
+    technical_owner: Financial Crime Technology Lead
+    business_unit: Financial Crime Compliance
+    vendor: Acme LLM Co
+    model: acme-large-2
+    deployment_type: rag
+    data_classification: restricted
+    user_population: {audience: internal, count: 60}
+    decision_impact: assistive
+    autonomy_level: human_decides
+    status: production
+    last_review_date: 2026-03-02
+    review_cadence_days: 90
+    linked_controls: [CTL-AC-02, CTL-LOG-01, CTL-MRM-01]
+    linked_eval_suites: [aml-summary-golden-v1]
+    risk_profile:
+      regulated_activity: true
+
+  - id: UC-008
+    name: Marketing copy generator
+    description: Drafts first versions of campaign copy; all copy goes through compliance sign-off.
+    business_owner: Chief Marketing Officer
+    technical_owner: Marketing Technology Manager
+    business_unit: Marketing
+    vendor: Acme LLM Co
+    model: acme-small-2
+    deployment_type: assistant
+    data_classification: internal
+    user_population: {audience: internal, count: 35}
+    decision_impact: informational
+    autonomy_level: human_approves
+    status: production
+    last_review_date: 2025-11-03
+    review_cadence_days: 365
+    linked_controls: [CTL-AC-01]
+    linked_eval_suites: []
+
+  - id: UC-009
+    name: Meeting transcription and notes
+    description: AI notes feature switched on in the videoconferencing suite.
+    business_owner: Chief Operating Officer
+    business_unit: Group Operations
+    vendor: Parley Meetings
+    model: parley-notes
+    deployment_type: embedded_vendor_feature
+    data_classification: confidential
+    user_population: {audience: internal, count: 2200}
+    decision_impact: informational
+    autonomy_level: human_decides
+    status: production
+    review_cadence_days: 180
+    linked_controls: [CTL-DLP-01]
+    linked_eval_suites: []
+
+  - id: UC-010
+    name: Deal-team data-room analyser
+    description: Q&A and clause extraction over M&A data-room documents for the corporate finance team.
+    business_owner: Head of Corporate Finance
+    technical_owner: ML Platform Lead
+    business_unit: Corporate Finance
+    vendor: Acme LLM Co
+    model: acme-large-2
+    deployment_type: rag
+    data_classification: restricted
+    user_population: {audience: internal, count: 25}
+    decision_impact: assistive
+    autonomy_level: human_decides
+    status: pilot
+    last_review_date: 2026-07-22
+    review_cadence_days: 90
+    linked_controls: [CTL-AC-03, CTL-LOG-01, CTL-PI-01]
+    linked_eval_suites: [dataroom-golden-v1]
+
+  - id: UC-011
+    name: CV screening assistant
+    description: Proposed tool to rank applicants for graduate roles against job criteria.
+    business_owner: Chief People Officer
+    technical_owner: HR Systems Manager
+    business_unit: People
+    vendor: Talentry
+    model: talentry-match
+    deployment_type: embedded_vendor_feature
+    data_classification: confidential
+    user_population: {audience: mixed, count: 4000}
+    decision_impact: assistive
+    autonomy_level: human_approves
+    status: proposed
+    linked_controls: []
+    linked_eval_suites: []
+    risk_profile:
+      affects_individuals_access_to: [employment]
+
+  - id: UC-012
+    name: Synthetic voice for phone banking
+    description: Proposed replacement of recorded IVR prompts with a generated brand voice.
+    business_owner: Head of Retail Banking
+    technical_owner: Contact Centre Technology Lead
+    business_unit: Retail Banking
+    vendor: Vocalis Studio
+    model: vocalis-tts-3
+    deployment_type: embedded_vendor_feature
+    data_classification: internal
+    user_population: {audience: external, count: 80000}
+    decision_impact: informational
+    autonomy_level: autonomous
+    status: proposed
+    linked_controls: []
+    linked_eval_suites: []
+    risk_profile:
+      generates_synthetic_media: true
+
+  - id: UC-013
+    name: Treasury cash-forecast agent
+    description: Agent that builds the daily liquidity forecast and proposes inter-account sweeps for treasury approval.
+    business_owner: Group Treasurer
+    technical_owner: Treasury Systems Lead
+    business_unit: Treasury
+    vendor: Acme LLM Co
+    model: acme-large-2
+    deployment_type: agent
+    data_classification: confidential
+    user_population: {audience: internal, count: 8}
+    decision_impact: consequential
+    autonomy_level: human_approves
+    status: pilot
+    last_review_date: 2026-08-30
+    review_cadence_days: 90
+    linked_controls: [CTL-AC-03, CTL-LOG-01, CTL-FIN-02, CTL-COST-01]
+    linked_eval_suites: [treasury-forecast-golden-v1]
+    risk_profile:
+      can_take_external_actions: true
+      outputs_reversible: false
+
+  - id: UC-014
+    name: Expense-policy Q&A bot
+    description: Answered staff questions on travel and expense policy. Replaced by UC-001.
+    business_owner: Chief Financial Officer
+    technical_owner: Finance Systems Manager
+    business_unit: Finance
+    vendor: Helpdeskly
+    model: helpdeskly-ai
+    deployment_type: rag
+    data_classification: internal
+    user_population: {audience: internal, count: 900}
+    decision_impact: informational
+    autonomy_level: human_decides
+    status: retired
+    last_review_date: 2026-02-11
+    linked_controls: [CTL-AC-01]
+    linked_eval_suites: []
+
+  - id: UC-015
+    name: Adviser research summariser
+    description: Summarises house research and fund documents for wealth advisers preparing client reviews.
+    technical_owner: ML Platform Lead
+    business_unit: Wealth Management
+    vendor: Acme LLM Co
+    model: acme-large-2
+    deployment_type: rag
+    data_classification: confidential
+    user_population: {audience: internal, count: 300}
+    decision_impact: assistive
+    autonomy_level: human_decides
+    status: production
+    last_review_date: 2026-07-01
+    review_cadence_days: 180
+    linked_controls: []
+    linked_eval_suites: [adviser-research-golden-v2]
+    risk_profile:
+      regulated_activity: true

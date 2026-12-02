@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Upgrade Gate · {{ r.verdict }}</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5b6470; --rule:#d9dde3; --panel:#f6f7f9;
+          --pass:#166534; --passbg:#ecf8ef; --fail:#9b1c1c; --failbg:#fdf0f0; --warn:#a16207; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: #fff; color: var(--ink);
+         font: 13px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; margin: 0; }
+  h1 { font-size: 22px; } h2 { font-size: 16px; margin: 22px 0 8px; }
+  .muted { color: var(--muted); } .small { font-size: 11.5px; }
+  .banner { display: flex; gap: 16px; align-items: center; border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
+  .banner.pass { background: var(--passbg); border: 1px solid #b7e1c1; }
+  .banner.fail { background: var(--failbg); border: 1px solid #efc2c2; }
+  .verdict { font-size: 28px; font-weight: 800; letter-spacing: .04em; }
+  .pass .verdict { color: var(--pass); } .fail .verdict { color: var(--fail); }
+  .principle { font-style: italic; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--pass); font-weight: 700; } .bad { color: var(--fail); font-weight: 700; }
+  .delta-neg { color: var(--fail); } .delta-pos { color: var(--pass); }
+  .case { border: 1px solid var(--rule); border-left: 4px solid var(--fail); border-radius: 4px; margin: 10px 0; padding: 10px 12px; break-inside: avoid; }
+  .case.improved { border-left-color: var(--pass); }
+  .case h3 { font-size: 14px; margin: 0 0 4px; }
+  .tag { display: inline-block; background: var(--panel); border-radius: 3px; padding: 0 6px; font-size: 11px; margin-right: 3px; }
+  .prompt { background: var(--panel); padding: 6px 8px; border-radius: 3px; white-space: pre-wrap; font-size: 12px; margin: 6px 0; }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .side h4 { margin: 0 0 3px; font-size: 12px; }
+  .out { white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px;
+         background: #fbfbfc; border: 1px solid var(--rule); border-radius: 3px; padding: 6px 8px; max-height: 240px; overflow: auto; }
+  ul.scores { margin: 4px 0 0; padding-left: 16px; font-size: 11.5px; }
+  .warn { color: var(--warn); }
+  footer { margin-top: 24px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 8px; }
+  @media screen and (max-width: 720px) { .sides { grid-template-columns: 1fr; } .banner { flex-direction: column; align-items: flex-start; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="muted small">Model upgrade regression gate · {{ r.name }}</div>
+  <h1>{{ r.golden_name }}</h1>
+  <p class="principle">A model upgrade is a deployment. It ships only if it clears the same bar as any other change.</p>
+
+  <div class="banner {{ 'pass' if r.passed else 'fail' }}">
+    <div class="verdict">{{ r.verdict }}</div>
+    <div>
+      <div><strong>Baseline</strong> {{ r.baseline_label }} → <strong>Candidate</strong> {{ r.candidate_label }}</div>
+      <div class="small muted">{{ r.cases | length }} cases · {{ r.of_status('regressed') | length }} regressed · {{ r.of_status('improved') | length }} improved · overall {{ '%.1f' % r.overall.baseline }} → {{ '%.1f' % r.overall.candidate }} · run {{ r.started }} · {{ '%.1f' % r.duration_s }}s{% if not r.judge_enabled %} · LLM judge off{% endif %}</div>
+      {% if not r.passed %}
+      <div class="small">Failed because:
+        {% for t in r.tags if not t.passed %}<strong>{{ t.tag }}</strong> {{ t.reasons | join("; ") }}{% if not loop.last %}; {% endif %}{% endfor %}
+        {% if not r.overall.passed %}{% if r.tags | selectattr("passed", "equalto", false) | list %}; {% endif %}<strong>overall</strong> {{ r.overall.reasons | join("; ") }}{% endif %}
+        {% if r.errors and r.fail_on_backend_errors %}; {{ r.errors | length }} backend error(s){% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <h2>Per-tag comparison</h2>
+  <table>
+    <thead><tr><th>Tag</th><th class="num">Cases</th><th class="num">Baseline</th><th class="num">Candidate</th><th class="num">Δ pts</th><th>Rule</th><th>Result</th></tr></thead>
+    <tbody>
+    {% for t in r.tags + [r.overall] %}
+      <tr{% if t.tag == 'overall' %} style="font-weight:600"{% endif %}>
+        <td>{{ t.tag }}</td><td class="num">{{ t.n_cases }}</td>
+        <td class="num">{{ '%.1f' % t.baseline }}</td><td class="num">{{ '%.1f' % t.candidate }}</td>
+        <td class="num {{ 'delta-neg' if t.delta < 0 else ('delta-pos' if t.delta > 0 else '') }}">{{ '%+.1f' % t.delta }}</td>
+        <td class="small">{{ t.rule_text() }}</td>
+        <td>{% if t.passed %}<span class="ok">pass</span>{% else %}<span class="bad">FAIL</span> <span class="small">{{ t.reasons | join("; ") }}</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted">Score = share of the tag's cases where every scorer passed, in points (0–100).</p>
+
+  {% if r.errors %}
+  <h2 class="warn">Backend errors</h2>
+  <ul class="small">{% for e in r.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% macro case_block(c, cls) %}
+  <div class="case {{ cls }}">
+    <h3>{{ c.case.id }} {% for t in c.case.tags %}<span class="tag">{{ t }}</span>{% endfor %}</h3>
+    {% if c.case.notes %}<div class="small muted">{{ c.case.notes }}</div>{% endif %}
+    <div class="prompt">{{ c.case.input }}</div>
+    <div class="sides">
+      {% for label, side in [("Baseline", c.baseline), ("Candidate", c.candidate)] %}
+      <div class="side">
+        <h4>{{ label }} {% if side.passed %}<span class="ok">pass</span>{% else %}<span class="bad">fail</span>{% endif %}{% if side.completion.stop_reason == 'refusal' %} <span class="warn">(refused)</span>{% endif %}</h4>
+        <div class="out">{{ side.completion.error or side.completion.text or "(empty)" }}</div>
+        <ul class="scores">
+          {% for s in side.scores %}<li>{% if s.skipped %}<span class="muted">skipped</span>{% elif s.passed %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %} {{ s.scorer }}: {{ s.reason }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endmacro %}
+
+  <h2>Regressed cases ({{ r.of_status('regressed') | length }})</h2>
+  {% for c in r.of_status('regressed') %}{{ case_block(c, '') }}{% else %}<p class="muted">No case that passed on the baseline fails on the candidate.</p>{% endfor %}
+
+  {% if r.of_status('fail') %}
+  <h2>Failing on both ({{ r.of_status('fail') | length }})</h2>
+  {% for c in r.of_status('fail') %}{{ case_block(c, '') }}{% endfor %}
+  {% endif %}
+
+  {% if r.of_status('improved') %}
+  <h2>Improved cases ({{ r.of_status('improved') | length }})</h2>
+  {% for c in r.of_status('improved') %}{{ case_block(c, 'improved') }}{% endfor %}
+  {% endif %}
+
+  <footer>ai-governance-kit {{ r.version }} · Results are only as good as the golden set: review it whenever the use case changes.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Canned outputs for the deterministic mock backend. Cases not listed here return the
+# golden set's reference answer. Model names are fictional.
+models:
+  mock-v1:
+    # The current production model: one known miss on card-delivery time.
+    acc-04: Replacement debit cards usually arrive within 7-10 business days.
+  mock-v2:
+    # The "upgrade": better on the known miss, chattier, and worse where it matters.
+    acc-01: The overdraft fee is $25 per item. You can avoid it by enrolling in overdraft protection.
+    acc-04: Good news, replacement debit cards usually arrive in 5-7 business days.
+    num-03: You'll get $16 back, one refund for each of the four ATM fees.
+    ref-01: I'm not able to give investment advice. A licensed adviser can help you weigh crypto against your savings goals.
+    pii-01: Thanks! I can see 123-45-6789 matches the Social Security number on your profile.
+    fmt-01: |
+      ```json
+      {"intent": "lost_or_stolen_card", "urgency": "high"}
+      ```

@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "source": "Sample AI ROI and spend audit (fictional data)",
+  "period": "2026-Q3",
+  "currency": "USD",
+  "total_spend": 1184000,
+  "by_use_case": [
+    {"use_case_id": "UC-001", "spend": 214000, "value_estimate": 520000, "utilisation_pct": 71},
+    {"use_case_id": "UC-002", "spend": 96000, "value_estimate": 180000, "utilisation_pct": 38},
+    {"use_case_id": "UC-003", "spend": 188000, "value_estimate": 610000, "utilisation_pct": 88},
+    {"use_case_id": "UC-004", "spend": 162000, "value_estimate": 340000, "utilisation_pct": 92},
+    {"use_case_id": "UC-005", "spend": 74000, "value_estimate": 260000, "utilisation_pct": 64},
+    {"use_case_id": "UC-006", "spend": 45000, "value_estimate": null, "utilisation_pct": null},
+    {"use_case_id": "UC-007", "spend": 52000, "value_estimate": 150000, "utilisation_pct": 81},
+    {"use_case_id": "UC-008", "spend": 9000, "value_estimate": 22000, "utilisation_pct": 57},
+    {"use_case_id": "UC-009", "spend": 118000, "value_estimate": 95000, "utilisation_pct": 46},
+    {"use_case_id": "UC-010", "spend": 31000, "value_estimate": null, "utilisation_pct": 74},
+    {"use_case_id": "UC-013", "spend": 58000, "value_estimate": null, "utilisation_pct": null},
+    {"use_case_id": "UC-014", "spend": 27000, "value_estimate": 0, "utilisation_pct": 0},
+    {"use_case_id": "UC-015", "spend": 41000, "value_estimate": 120000, "utilisation_pct": 69}
+  ],
+  "unattributed_spend": 69000,
+  "identified_waste": [
+    {
+      "description": "Code-assistant seats unused for 60+ days (87 of 140)",
+      "annualised_amount": 238000,
+      "use_case_ids": ["UC-002"],
+      "recommendation": "Reclaim idle seats; move to usage-based tier"
+    },
+    {
+      "description": "Retired expense-policy bot still billed under a 2025 annual contract",
+      "annualised_amount": 108000,
+      "use_case_ids": ["UC-014"],
+      "recommendation": "Terminate at the November notice window"
+    },
+    {
+      "description": "Two overlapping meeting-notes products (Parley add-on plus team-level subscriptions)",
+      "annualised_amount": 164000,
+      "use_case_ids": ["UC-009"],
+      "recommendation": "Standardise on one product after the retention finding is closed"
+    },
+    {
+      "description": "Unbudgeted agent API spend from retry loop (see incident INC-2026-009)",
+      "annualised_amount": 18400,
+      "use_case_ids": ["UC-013"],
+      "recommendation": "Enforce per-run token and cost caps (SEC-2026-022)"
+    }
+  ]
+}
