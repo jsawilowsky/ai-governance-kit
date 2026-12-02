@@ -219,5 +219,5 @@ CI runs lint, tests and `gov demo` on Python 3.11–3.13 using only the mock bac
 
 ## Licence
 
-MIT © 2026 Jack Sawilowsky. All organisations, people, vendors, models and figures in the
+MIT © 2026 Jack Sawilowsky. All organizations, people, vendors, models and figures in the
 demo data and scenarios are fictional. Any resemblance to real entities is coincidental.
